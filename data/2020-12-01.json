@@ -1,0 +1,180 @@
+{
+ "effective_date": "2020-12-01",
+ "rate_year": 2021,
+ "unit": "US dollars a month",
+ "source": {
+  "url": "https://www.va.gov/disability/compensation-rates/veteran-rates/past-rates-2021/",
+  "read_utc": "2026-12-13T18:13:42Z"
+ },
+ "cola_percent": 1.3,
+ "rates": {
+  "10": {
+   "veteran_alone": 144.14
+  },
+  "20": {
+   "veteran_alone": 284.93
+  },
+  "30": {
+   "veteran_alone": 441.35,
+   "spouse": 493.35,
+   "spouse_and_1_parent": 535.35,
+   "spouse_and_2_parents": 577.35,
+   "1_parent": 483.35,
+   "2_parents": 525.35,
+   "1_child": 476.35,
+   "1_child_and_spouse": 532.35,
+   "1_child_spouse_and_1_parent": 574.35,
+   "1_child_spouse_and_2_parents": 616.35,
+   "1_child_and_1_parent": 518.35,
+   "1_child_and_2_parents": 560.35
+  },
+  "40": {
+   "veteran_alone": 635.77,
+   "spouse": 705.77,
+   "spouse_and_1_parent": 761.77,
+   "spouse_and_2_parents": 817.77,
+   "1_parent": 691.77,
+   "2_parents": 747.77,
+   "1_child": 681.77,
+   "1_child_and_spouse": 756.77,
+   "1_child_spouse_and_1_parent": 812.77,
+   "1_child_spouse_and_2_parents": 868.77,
+   "1_child_and_1_parent": 737.77,
+   "1_child_and_2_parents": 793.77
+  },
+  "50": {
+   "veteran_alone": 905.04,
+   "spouse": 992.04,
+   "spouse_and_1_parent": 1062.04,
+   "spouse_and_2_parents": 1132.04,
+   "1_parent": 975.04,
+   "2_parents": 1045.04,
+   "1_child": 963.04,
+   "1_child_and_spouse": 1056.04,
+   "1_child_spouse_and_1_parent": 1126.04,
+   "1_child_spouse_and_2_parents": 1196.04,
+   "1_child_and_1_parent": 1033.04,
+   "1_child_and_2_parents": 1103.04
+  },
+  "60": {
+   "veteran_alone": 1146.39,
+   "spouse": 1251.39,
+   "spouse_and_1_parent": 1335.39,
+   "spouse_and_2_parents": 1419.39,
+   "1_parent": 1230.39,
+   "2_parents": 1314.39,
+   "1_child": 1216.39,
+   "1_child_and_spouse": 1328.39,
+   "1_child_spouse_and_1_parent": 1412.39,
+   "1_child_spouse_and_2_parents": 1496.39,
+   "1_child_and_1_parent": 1300.39,
+   "1_child_and_2_parents": 1384.39
+  },
+  "70": {
+   "veteran_alone": 1444.71,
+   "spouse": 1566.71,
+   "spouse_and_1_parent": 1664.71,
+   "spouse_and_2_parents": 1762.71,
+   "1_parent": 1542.71,
+   "2_parents": 1640.71,
+   "1_child": 1526.71,
+   "1_child_and_spouse": 1656.71,
+   "1_child_spouse_and_1_parent": 1754.71,
+   "1_child_spouse_and_2_parents": 1852.71,
+   "1_child_and_1_parent": 1624.71,
+   "1_child_and_2_parents": 1722.71
+  },
+  "80": {
+   "veteran_alone": 1679.35,
+   "spouse": 1819.35,
+   "spouse_and_1_parent": 1931.35,
+   "spouse_and_2_parents": 2043.45,
+   "1_parent": 1791.35,
+   "2_parents": 1903.35,
+   "1_child": 1772.35,
+   "1_child_and_spouse": 1922.35,
+   "1_child_spouse_and_1_parent": 2034.35,
+   "1_child_spouse_and_2_parents": 2146.35,
+   "1_child_and_1_parent": 1884.35,
+   "1_child_and_2_parents": 1996.35
+  },
+  "90": {
+   "veteran_alone": 1887.18,
+   "spouse": 2044.18,
+   "spouse_and_1_parent": 2170.18,
+   "spouse_and_2_parents": 2296.18,
+   "1_parent": 2013.18,
+   "2_parents": 2139.18,
+   "1_child": 1992.18,
+   "1_child_and_spouse": 2160.18,
+   "1_child_spouse_and_1_parent": 2286.18,
+   "1_child_spouse_and_2_parents": 2412.18,
+   "1_child_and_1_parent": 2118.18,
+   "1_child_and_2_parents": 2244.18
+  },
+  "100": {
+   "veteran_alone": 3146.42,
+   "spouse": 3321.85,
+   "spouse_and_1_parent": 3462.64,
+   "spouse_and_2_parents": 3603.43,
+   "1_parent": 3287.21,
+   "2_parents": 3428.0,
+   "1_child": 3263.74,
+   "1_child_and_spouse": 3450.32,
+   "1_child_spouse_and_1_parent": 3591.11,
+   "1_child_spouse_and_2_parents": 3731.9,
+   "1_child_and_1_parent": 3404.53,
+   "1_child_and_2_parents": 3545.32
+  }
+ },
+ "add_ons": {
+  "30": {
+   "each_additional_child_under_18": 26.0,
+   "each_additional_child_over_18_in_school": 84.0,
+   "spouse_aid_and_attendance": 48.0
+  },
+  "40": {
+   "each_additional_child_under_18": 34.0,
+   "each_additional_child_over_18_in_school": 112.0,
+   "spouse_aid_and_attendance": 64.0
+  },
+  "50": {
+   "each_additional_child_under_18": 43.0,
+   "each_additional_child_over_18_in_school": 140.0,
+   "spouse_aid_and_attendance": 81.0
+  },
+  "60": {
+   "each_additional_child_under_18": 52.0,
+   "each_additional_child_over_18_in_school": 168.0,
+   "spouse_aid_and_attendance": 96.0
+  },
+  "70": {
+   "each_additional_child_under_18": 61.0,
+   "each_additional_child_over_18_in_school": 197.0,
+   "spouse_aid_and_attendance": 113.0
+  },
+  "80": {
+   "each_additional_child_under_18": 69.0,
+   "each_additional_child_over_18_in_school": 225.0,
+   "spouse_aid_and_attendance": 129.0
+  },
+  "90": {
+   "each_additional_child_under_18": 78.0,
+   "each_additional_child_over_18_in_school": 253.0,
+   "spouse_aid_and_attendance": 145.0
+  },
+  "100": {
+   "each_additional_child_under_18": 87.17,
+   "each_additional_child_over_18_in_school": 281.57,
+   "spouse_aid_and_attendance": 160.89
+  }
+ },
+ "va_table_errors": [
+  {
+   "rating": 80,
+   "dependents": "spouse_and_2_parents",
+   "va_prints": 2043.45,
+   "rule_gives": 2043.35
+  }
+ ]
+}
