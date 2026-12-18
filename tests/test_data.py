@@ -119,13 +119,19 @@ class DataFiles(unittest.TestCase):
             self.assertEqual(got, want, d)
 
     def test_internet_archive_copies_show_the_same_tables(self):
+        """Every copy shows the table in data/, except a cell VA corrected later: copies from before show the old amount."""
+        fixed = rows(ROOT / 'errors' / 'corrected.csv')
         copies = 0
         for path in sorted((SRC / 'va' / 'archive').iterdir()):
             d = path.name[:10]
+            ts = re.search(r'-(\d{14})\.html', path.name).group(1)
             got = {(r['rating'], r['dependents']): Decimal(r['monthly_usd']) for r in rows(DATA / f'{d}.csv')}
+            for f in fixed:
+                if f['effective_date'] == d and f'/web/{ts}/' in f['seen_before']:
+                    got[(f['rating'], f['dependents'])] = Decimal(f['va_printed'])
             self.assertEqual(second_parse(path), got, path.name)
             copies += 1
-        self.assertGreaterEqual(copies, 18)
+        self.assertGreaterEqual(copies, 20)
 
     def test_json_csv_and_combined_files_agree(self):
         combined = rows(DATA / 'all.csv')
@@ -209,12 +215,12 @@ class Sources(unittest.TestCase):
             pairs += 1
         self.assertEqual(pairs, 7)
 
-    def test_both_checks_find_the_same_nine_cells_and_nothing_else(self):
+    def test_both_checks_find_the_same_eight_cells_and_nothing_else(self):
         res = C.run(self.S)
         self.assertEqual(res['unexplained'], [])
         found = {(e['effective_date'], e['rating'], e['key'], e['printed'], e['own_rule'], e['cola_rule']) for e in res['errors']}
         D = Decimal
-        # the nine cells vetkept.com documents (tools/data/va-rate-corrections.json there), as published and corrected
+        # the eight cells vetkept.com documents (tools/data/va-rate-corrections.json there), as published and corrected
         self.assertEqual(found, {
             ('2018-12-01', '80', 'child1p', D('1940.69'), D('1831.69'), D('1831.69')),
             ('2018-12-01', '90', 'child1p', D('2181.62'), D('2058.62'), D('2058.62')),
@@ -224,7 +230,6 @@ class Sources(unittest.TestCase):
             ('2018-12-01', '100', 'child2p', D('3330.71'), D('3444.70'), D('3444.70')),
             ('2020-12-01', '80', 'spouse2p', D('2043.45'), D('2043.35'), D('2043.35')),
             ('2022-12-01', '80', 'spouse2p', D('2353.15'), D('2352.15'), D('2352.15')),
-            ('2026-12-01', '80', 'p1', D('2383.83'), D('2323.83'), D('2323.83')),
         })
 
     def test_shifted_rows_of_the_2019_table(self):
@@ -233,13 +238,24 @@ class Sources(unittest.TestCase):
             self.assertEqual(t[(r, '1_child_and_1_parent')]['monthly_usd'], t[(r, '1_child_and_2_parents')]['consistent_usd'])
             self.assertEqual(t[(r, '1_child_and_2_parents')]['monthly_usd'], t[(r, '2_parents')]['monthly_usd'])
 
-    def test_2027_cell(self):
+    def test_2027_cell_corrected_by_va(self):
+        """VA's page showed 2383.83 at 80% with 1 parent from December 2 to December 17, 2026, and 2323.83 since."""
         t = self.S['tables']['2026-12-01']['80']
-        self.assertEqual((t['alone'], t['p1'], t['p2'], t['spouse'], t['spouse1p']), (2177.83, 2383.83, 2469.83, 2359.83, 2505.83))
+        self.assertEqual((t['alone'], t['p1'], t['p2'], t['spouse'], t['spouse1p']), (2177.83, 2323.83, 2469.83, 2359.83, 2505.83))
         self.assertEqual(Decimal('182.58') * 80 / 100, Decimal('146.064'))   # one parent at 100%, 80% share before rounding down
         self.assertEqual(Decimal('2177.83') + 146, Decimal('2323.83'))
-        seen = [e['seen_on'] for e in C.run(self.S)['errors'] if e['effective_date'] == '2026-12-01'][0]
-        self.assertIn('20261202061431', seen[1]['what'])
+        old = {re.search(r'-(\d{14})\.html', p.name).group(1): C.P.parse(C.P.read(p))['80']['p1'] for p in (SRC / 'va' / 'archive').glob('2026-12-01-*')}
+        self.assertEqual(old, {'20261202061431': 2383.83, '20261206172646': 2383.83, '20261218001413': 2323.83})
+        res = C.run(self.S)
+        self.assertEqual([(f['effective_date'], f['rating'], f['key'], f['printed_before'], f['printed_now'], f['rule'])
+                          for f in res['corrected']],
+                         [('2026-12-01', '80', 'p1', Decimal('2383.83'), Decimal('2323.83'), Decimal('2323.83'))])
+        self.assertEqual([m['seen'] for m in res['corrected'][0]['before']], ['2026-12-02', '2026-12-06'])
+        self.assertEqual([m['seen'] for m in res['corrected'][0]['now']], ['2026-12-18'])
+        self.assertIn('Last updated: December 17, 2026', C.P.text(C.P.read(SRC / 'va' / 'live' / '2026-12-01.html')))
+        fixed = rows(ROOT / 'errors' / 'corrected.csv')
+        self.assertEqual([(f['rating'], f['dependents'], f['va_printed'], f['va_prints_now'], f['printed_from'], f['printed_until'])
+                          for f in fixed], [('80', '1_parent', '2383.83', '2323.83', '2026-12-02', '2026-12-17')])
 
     def test_acts_and_statute_text(self):
         usc = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', (SRC / 'uscode' / '38-usc-1115.htm').read_text(encoding='utf-8')))

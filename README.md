@@ -6,11 +6,13 @@ VA's own rate pages on va.gov, with the cells where VA's printed table contradic
 - 10 tables, 122 amounts each: ratings 10% to 100%, every dependent status VA prints, and the add-on amounts.
 - Every number is read by a script from a saved copy of VA's page. Nothing is typed by hand.
 - Each table is checked two ways: against its own 100% amounts under 38 U.S.C. 1115, and against the year before
-  raised by that year's cost-of-living adjustment (COLA). Nine cells fail both checks. They are in
-  [`errors/ERRORS.md`](errors/ERRORS.md), including the 2027 cell at 80% with one parent, which VA prints $60 too high.
+  raised by that year's cost-of-living adjustment (COLA). Eight cells fail both checks. They are in
+  [`errors/ERRORS.md`](errors/ERRORS.md).
+- A ninth cell, in the 2027 table at 80% with one parent, showed $60 too much on VA's page from December 2 to
+  December 17, 2026. VA has corrected it. The data has VA's corrected amount, and `errors/ERRORS.md` keeps the record.
 
 For the same numbers as web pages, with a chart and the raise each year, see
-[VA disability rates history](https://vetkept.com/va-disability-rates-history/). The 2027 cell is explained on
+[VA disability rates history](https://vetkept.com/va-disability-rates-history/). The 2027 cell VA corrected is explained on
 [VA's 2027 rate table error](https://vetkept.com/va-2027-rate-table-error/).
 
 ## Which file is which year
@@ -57,7 +59,8 @@ rates.rates['70'].spouse;   // 2032.55
 | `data/all.csv`, `data/all.json` | all ten tables in one file (1,220 rows) |
 | `data/cola.csv` | the raise for each date, with SSA's notice, SSA's COLA list, the act and VA's notice |
 | `data/federal-register-amounts.csv` | the 38 U.S.C. 1114 and 1115(1) amounts in VA's Federal Register notices |
-| `errors/errors.csv`, `errors/ERRORS.md` | the nine cells where VA's table breaks its own rule |
+| `errors/errors.csv`, `errors/ERRORS.md` | the eight cells where VA's table breaks its own rule |
+| `errors/corrected.csv` | cells that broke the rule on VA's page and that VA has since corrected, with dates and archive copies |
 | `sources.csv` | every source behind each file: URL, read date, SHA-256 and the saved copy |
 | `source/` | the saved sources, byte for byte as received |
 | `scripts/` | fetch, build and check scripts (Python standard library only) |
@@ -72,7 +75,7 @@ rates.rates['70'].spouse;   // 2032.55
 | `dependents` | household, see below |
 | `kind` | `rate`: the full monthly amount for that household. `add_on`: an amount added to a rate |
 | `monthly_usd` | the amount exactly as VA prints it, in US dollars a month |
-| `consistent_usd` | the amount the same table's own 100% amounts give under 38 U.S.C. 1115(2). Equal to `monthly_usd` in every cell except the nine in `errors/errors.csv` |
+| `consistent_usd` | the amount the same table's own 100% amounts give under 38 U.S.C. 1115(2). Equal to `monthly_usd` in every cell except the eight in `errors/errors.csv` |
 
 Use `monthly_usd` if you need VA's page as published. Use `consistent_usd` if you need the amount the rule gives. For
 what VA actually paid a person, the award letter is the record.
@@ -112,10 +115,15 @@ a spouse and three children under 18 is `1_child_and_spouse` + 2 × `each_additi
 | 2019 | 100%, 1 child and 2 parents | 3,330.71 | 3,444.70 |
 | 2021 | 80%, spouse and 2 parents | 2,043.45 | 2,043.35 |
 | 2023 | 80%, spouse and 2 parents | 2,353.15 | 2,352.15 |
-| 2027 | 80%, 1 parent | 2,383.83 | 2,323.83 |
 
 The arithmetic for each cell, the explanation and the archived copies that show it are in
 [`errors/ERRORS.md`](errors/ERRORS.md) and [`errors/errors.csv`](errors/errors.csv).
+
+Corrected by VA: the 2027 table showed 2,383.83 at 80% with 1 parent from December 2 to December 17, 2026. The rule
+gives 2,323.83, and VA's page shows 2,323.83 now. Its "Last updated" line says December 17, 2026. Internet Archive
+copies: [before](https://web.archive.org/web/20261206172646/https://www.va.gov/disability/compensation-rates/veteran-rates/),
+[after](https://web.archive.org/web/20261218001413/https://www.va.gov/disability/compensation-rates/veteran-rates/).
+The record is in [`errors/ERRORS.md`](errors/ERRORS.md) and [`errors/corrected.csv`](errors/corrected.csv).
 
 ## How the check works
 
@@ -134,8 +142,9 @@ every amount in those notices from the notice of the year before, in all seven p
 three). Check 2 takes the year before (from VA's notice, or VA's table for December 2022, when no notice was found),
 raises it by SSA's percentage, rounds to the cent, rebuilds the table under 1115(2) and compares.
 
-A cell counts as an error only when both checks give the same different number. Both checks find the same nine cells
-and nothing else. The tests repeat both checks in JavaScript with whole-cent integer arithmetic.
+A cell counts as an error only when both checks give the same different number. Both checks find the same eight cells
+and nothing else. An Internet Archive copy may show a cell differently from VA's page today only if VA's page now shows
+what both checks give; that cell is listed as corrected by VA. The tests repeat both checks in JavaScript with whole-cent integer arithmetic.
 
 VA's own notices also agree with VA's tables: in all eight years with a notice, the 1114 and 1115(1) amounts behind
 VA's table equal the notice to the cent.
@@ -143,10 +152,12 @@ VA's table equal the notice to the cent.
 ## Sources
 
 - VA, "Current Veterans disability compensation rates" and "Past rates" for 2018 to 2026,
-  https://www.va.gov/disability/compensation-rates/veteran-rates/ , read December 13, 2026.
+  https://www.va.gov/disability/compensation-rates/veteran-rates/ , read December 13, 2026 (the 2027 page again on
+  December 18, 2026).
 - Internet Archive copies of those pages: the oldest copy of each past-rates page, and a copy of the then current page
-  from the year the table was in force (all years from 2019; for 2027, the copy of December 2, 2026). Every copy shows
-  the same table as VA's page today, error cells included.
+  from the year the table was in force (all years from 2019; for 2027, the copies of December 2, December 6 and
+  December 18, 2026). Every copy shows the same table as VA's page today, error cells included, except the 2027 cell VA
+  corrected: the copies of December 2 and December 6, 2026 show it as first published.
 - VA, "Cost of Living Adjustments for Service-Connected Benefits", Federal Register notices for December 2016 to
   December 2025, except December 2022 (not found in the Federal Register).
 - SSA, "Cost-of-Living Increase and Other Determinations", Federal Register notices for 2018 to 2027, and SSA's list of
@@ -172,7 +183,7 @@ fails if `data/` differs from what the build writes.
 
 `python scripts/fetch_sources.py --check` compares VA's live pages with the saved copies. If VA corrects a cell or
 publishes a new table, run `python scripts/fetch_sources.py --refresh`, then the build and the tests. The check will
-then fail until `errors/errors.csv` matches what VA prints.
+then fail until `errors/errors.csv` and `errors/corrected.csv` match what VA prints.
 
 ## Limits
 

@@ -100,23 +100,24 @@ VA page: https://www.va.gov/disability/compensation-rates/veteran-rates/past-rat
 - What is wrong: One dollar more than veteran alone plus the spouse amount plus two parent amounts of the same table.
 - Seen on: va.gov, read 2026-12-13; [Internet Archive copy of 2023-05-14](https://web.archive.org/web/20230514202602/https://www.va.gov/disability/compensation-rates/veteran-rates/); [Internet Archive copy of 2023-12-03](https://web.archive.org/web/20231203004047/https://www.va.gov/disability/compensation-rates/veteran-rates/past-rates-2023/)
 
-## The 2027 table (effective December 1, 2026)
+## Corrected by VA
 
-VA page: https://www.va.gov/disability/compensation-rates/veteran-rates/
+These cells broke the same rule on VA's page, and VA has since corrected them. They are no longer errors.
+The data files hold what VA's page shows now. `errors/corrected.csv` has the same record.
 
-### 80%, with 1 parent
+### The 2027 table, 80%, with 1 parent
 
-- VA prints: **$2,383.83**
-- Rule gives: **$2,323.83** (veteran alone 2177.83 + parent 146.00 (80% of 182.58, rounded down) = 2323.83)
-- Year before raised by 3.6%: $2,323.83
-- Difference: $60.00
-- What is wrong: Sixty dollars more than veteran alone plus one parent amount; each parent adds 146.00 in every other 80% row of the same table.
-- Seen on: va.gov, read 2026-12-13; [Internet Archive copy of 2026-12-02](https://web.archive.org/web/20261202061431/https://www.va.gov/disability/compensation-rates/veteran-rates/)
+- VA's page showed: **$2,383.83**, from December 2 to December 17, 2026
+- VA's page shows now: **$2,323.83**, the amount the rule gives (veteran alone 2177.83 + parent 146.00 (80% of 182.58, rounded down) = 2323.83)
+- What happened: That was sixty dollars more than veteran alone plus one parent amount of the same table. VA changed the cell on December 17, 2026, the date in the page's "Last updated" line.
+- VA page: https://www.va.gov/disability/compensation-rates/veteran-rates/
+- Before: [Internet Archive copy of 2026-12-02](https://web.archive.org/web/20261202061431/https://www.va.gov/disability/compensation-rates/veteran-rates/); [Internet Archive copy of 2026-12-06](https://web.archive.org/web/20261206172646/https://www.va.gov/disability/compensation-rates/veteran-rates/)
+- Now: va.gov, read 2026-12-18; [Internet Archive copy of 2026-12-18](https://web.archive.org/web/20261218001413/https://www.va.gov/disability/compensation-rates/veteran-rates/)
 
 ## Sources
 
 - VA's rate pages, saved in `source/va/live/`, and Internet Archive copies in `source/va/archive/`.
 - 38 U.S.C. 1115, saved in `source/uscode/38-usc-1115.htm`.
 - The COLA for each year: SSA's Federal Register notices, in `data/cola.csv`.
-- More on the 2027 cell: https://vetkept.com/va-2027-rate-table-error/ . All nine cells are also listed on
-  https://vetkept.com/va-disability-rates-history/ .
+- The eight cells are also listed on https://vetkept.com/va-disability-rates-history/ . More on the
+  2027 cell VA corrected: https://vetkept.com/va-2027-rate-table-error/ .

@@ -66,8 +66,9 @@ ACTS = {
 ACT_URL = 'https://www.govinfo.gov/content/pkg/PLAW-{c}publ{n}/html/PLAW-{c}publ{n}.htm'
 USC_URL = 'https://www.govinfo.gov/content/pkg/USCODE-2024-title38/html/USCODE-2024-title38-partII-chap11-subchapII-sec{s}.htm'
 SSA_COLA = 'https://www.ssa.gov/oact/cola/colaseries.html'
-# The archived copy of VA's current page that the 2027 error note cites (read December 2, 2026, 06:14 UTC)
-VA_2027_ARCHIVE_TS = '20261202061431'
+# Internet Archive copies of VA's current page for the 2027 table: December 2 and December 6, 2026 show the 80% with
+# 1 parent cell as VA first published it; December 18, 2026 shows it as VA corrected it on December 17, 2026
+VA_2027_ARCHIVE_TS = ('20261202061431', '20261206172646', '20261218001413')
 
 
 def get(url, tries=3):
@@ -96,8 +97,9 @@ def plan():
     for eff, year in YEARS.items():
         url = VA if year == CURRENT_YEAR else PAST.format(year=year)
         out.append((f'va/live/{eff}.html', url, 'VA rate page, live', eff))
-    out.append((f'va/archive/{"2026-12-01"}-current-{VA_2027_ARCHIVE_TS}.html',
-                WAYBACK.format(ts=VA_2027_ARCHIVE_TS, url=VA), 'VA current rate page, Internet Archive copy', '2026-12-01'))
+    for ts in VA_2027_ARCHIVE_TS:
+        out.append((f'va/archive/2026-12-01-current-{ts}.html',
+                    WAYBACK.format(ts=ts, url=VA), 'VA current rate page, Internet Archive copy', '2026-12-01'))
     for eff, (path, cit) in VA_NOTICES.items():
         out.append((f'federal-register/va-{path.rsplit("/", 1)[1]}.txt', FR_TEXT.format(path=path),
                     f'VA Federal Register notice {cit}', eff))

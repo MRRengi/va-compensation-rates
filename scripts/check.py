@@ -12,6 +12,9 @@ round to the nearest cent (see scripts/rules.py), rebuild the table the same way
 
 A cell is listed as an error in VA's table only when both checks give the same different number. Anything else, a cell
 only one check flags, or a VA notice that disagrees with VA's own table, is reported as unexplained and fails the run.
+
+A cell that an Internet Archive copy shows differently from VA's live page is listed as corrected by VA only when the
+live page now shows what both checks give and the archive copy showed something else. Any other difference fails.
 """
 import csv, json, pathlib, re, sys
 
@@ -88,7 +91,7 @@ def load_sources():
 
 def run(S):
     """{'years': per-date results, 'errors': listed cells, 'unexplained': problems}"""
-    out = {'years': [], 'errors': [], 'unexplained': []}
+    out = {'years': [], 'errors': [], 'corrected': [], 'unexplained': []}
     for eff, t in S['tables'].items():
         y = {'effective_date': eff, 'rate_year': YEARS[eff]}
         own = {(r, k): (p, e) for r, k, p, e in R.mismatches(R.table(R.components(t)), t)}
@@ -128,17 +131,37 @@ def run(S):
                                  'seen': f'{ts[:4]}-{ts[4:6]}-{ts[6:8]}'})
             out['errors'].append({'effective_date': eff, 'rating': r, 'key': k, 'printed': printed, 'own_rule': expected,
                                   'cola_rule': cola[cell][1] if cola is not None else None, 'seen_on': seen})
-        # archive copies must show the same table as the live page, apart from what is reported here
+        # archive copies must show the same table as the live page, apart from cells VA has since corrected
+        own_table = R.table(R.components(t))
+        cola_table = R.table(raised) if cola is not None else None
+        fixed = {}
         for rel, meta, at, effective in S['archives'].get(eff, []):
-            d = P.diff(t, at)
-            if d:
-                out['unexplained'].append(f'{rel}: differs from the live page in {d}')
+            for r, k, live_v, old_v in P.diff(t, at):
+                cell = (r, k)
+                rule = own_table[r][k] if k else own_table[r]
+                ok = (k and live_v is not None and old_v is not None and cell not in own and R.dec(live_v) == rule
+                      and (cola_table is None or cola_table[r][k] == rule) and R.dec(old_v) != rule)
+                if not ok:
+                    out['unexplained'].append(f'{rel}: differs from the live page in {(r, k, live_v, old_v)}')
+                    continue
+                f = fixed.setdefault(cell, {'effective_date': eff, 'rating': r, 'key': k, 'printed_before': R.dec(old_v),
+                                            'printed_now': R.dec(live_v), 'rule': rule, 'before': [], 'now': []})
+                if R.dec(old_v) != f['printed_before']:
+                    out['unexplained'].append(f'{rel}: {r}% {k} shows {old_v}, another copy {f["printed_before"]}')
+        for cell, f in sorted(fixed.items(), key=lambda c: (int(c[0][0]), c[0][1])):
+            r, k = cell
+            for rel, meta, at, _ in S['archives'].get(eff, []):
+                ts = re.search(r'-(\d{14})\.html', rel).group(1)
+                copy = {'url': archive_view(meta['url']), 'seen': f'{ts[:4]}-{ts[4:6]}-{ts[6:8]}'}
+                f['before' if R.dec(at[r][k]) == f['printed_before'] else 'now'].append(copy)
+            f['live_read'] = S['live'][eff]['read_utc'][:10]
+            out['corrected'].append(f)
         out['years'].append(y)
     return out
 
 
-def listed():
-    path = ROOT / 'errors' / 'errors.csv'
+def listed(name='errors.csv'):
+    path = ROOT / 'errors' / name
     if not path.exists():
         return set()
     names = {}
@@ -160,13 +183,19 @@ def main():
     for e in res['errors']:
         print(f"{e['effective_date']} {e['rating']}% {e['key']}: VA prints {e['printed']}, rule gives {e['own_rule']}"
               f" ({e['printed'] - e['own_rule']:+}); seen on {len(e['seen_on'])} copies")
+    for f in res['corrected']:
+        print(f"{f['effective_date']} {f['rating']}% {f['key']}: corrected by VA, printed {f['printed_before']} on "
+              f"{len(f['before'])} archive copies, prints {f['printed_now']} now, rule gives {f['rule']}")
     for u in res['unexplained']:
         print('UNEXPLAINED:', u)
-    found = {(e['effective_date'], e['rating'], e['key']) for e in res['errors']}
-    new, gone = found - listed(), listed() - found
-    if new or gone:
-        print('Not in errors/errors.csv:', sorted(new), ' Listed but not found:', sorted(gone))
-    sys.exit(1 if res['unexplained'] or new or gone else 0)
+    bad = False
+    for name, key in (('errors.csv', 'errors'), ('corrected.csv', 'corrected')):
+        found = {(e['effective_date'], e['rating'], e['key']) for e in res[key]}
+        new, gone = found - listed(name), listed(name) - found
+        if new or gone:
+            print(f'Not in errors/{name}:', sorted(new), ' Listed but not found:', sorted(gone))
+            bad = True
+    sys.exit(1 if res['unexplained'] or bad else 0)
 
 
 if __name__ == '__main__':

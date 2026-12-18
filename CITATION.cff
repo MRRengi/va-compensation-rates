@@ -4,7 +4,8 @@ title: VA disability compensation rates, December 2017 to December 2026, with th
 abstract: >-
   Every VA disability compensation rate table effective December 1, 2017 to December 1, 2026, read from VA's rate
   pages on va.gov, as CSV and JSON, checked against 38 U.S.C. 1115 and against each year's cost-of-living adjustment,
-  with the nine cells where VA's printed table contradicts itself.
+  with the eight cells where VA's printed table contradicts itself, and a record of a 2027 cell that VA corrected on
+  December 17, 2026.
 type: dataset
 authors:
   - given-names: Maksym
@@ -14,8 +15,8 @@ url: https://vetkept.com/va-disability-rates-history/
 license:
   - MIT
   - CC-BY-4.0
-version: 1.0.0
-date-released: 2026-12-13
+version: 1.1.0
+date-released: 2026-12-18
 keywords:
   - veterans
   - VA disability compensation

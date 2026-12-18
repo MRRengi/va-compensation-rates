@@ -118,7 +118,7 @@ test("own rule and the year before plus the raise flag exactly the cells in erro
   }
   const listed = errors.map((e) => `${e.effective_date}|${e.rating}|${e.dependents}|${e.va_prints}|${e.rule_gives}`);
   assert.deepEqual(found.sort(), listed.sort());
-  assert.equal(found.length, 9);
+  assert.equal(found.length, 8);
 });
 
 test("VA's notices: each follows from the one before, and each equals VA's table", () => {
@@ -130,9 +130,18 @@ test("VA's notices: each follows from the one before, and each equals VA's table
   }
 });
 
-test('the 2027 cell: 80% with 1 parent', () => {
+test('the 2027 cell VA corrected: 80% with 1 parent', () => {
   const t = tables['2026-12-01'];
-  assert.equal(usd(t['80|1_parent']), '2383.83');
+  assert.equal(usd(t['80|1_parent']), '2323.83');
   assert.equal(usd(t['80|veteran_alone'] + share(t['100|1_parent'] - t['100|veteran_alone'], 80)), '2323.83');
   assert.equal(usd(t['80|2_parents'] - t['80|veteran_alone']), '292.00');
+  const fixed = parseCsv(read('errors/corrected.csv'));
+  assert.deepEqual(fixed.map((f) => [f.effective_date, f.rating, f.dependents, f.va_printed, f.va_prints_now, f.rule_gives]),
+    [['2026-12-01', '80', '1_parent', '2383.83', '2323.83', '2323.83']]);
+  for (const f of fixed) {
+    const rule = build(parts(tables[f.effective_date]))[`${f.rating}|${f.dependents}`];
+    assert.equal(usd(rule), f.va_prints_now);
+    assert.equal(usd(tables[f.effective_date][`${f.rating}|${f.dependents}`]), f.va_prints_now);
+    assert.notEqual(cents(f.va_printed), rule);
+  }
 });

@@ -4,7 +4,7 @@
  "unit": "US dollars a month",
  "source": {
   "url": "https://www.va.gov/disability/compensation-rates/veteran-rates/",
-  "read_utc": "2026-12-13T18:14:00Z"
+  "read_utc": "2026-12-18T00:30:14Z"
  },
  "cola_percent": 3.6,
  "rates": {
@@ -89,7 +89,7 @@
    "spouse": 2359.83,
    "spouse_and_1_parent": 2505.83,
    "spouse_and_2_parents": 2651.83,
-   "1_parent": 2383.83,
+   "1_parent": 2323.83,
    "2_parents": 2469.83,
    "1_child": 2298.83,
    "1_child_and_spouse": 2492.83,
@@ -169,12 +169,5 @@
    "spouse_aid_and_attendance": 208.66
   }
  },
- "va_table_errors": [
-  {
-   "rating": 80,
-   "dependents": "1_parent",
-   "va_prints": 2383.83,
-   "rule_gives": 2323.83
-  }
- ]
+ "va_table_errors": []
 }

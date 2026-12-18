@@ -9,6 +9,8 @@ runs the checks in scripts/check.py, and writes:
   data/cola.csv                         the raise for each effective date and where it comes from
   data/federal-register-amounts.csv     the 38 U.S.C. 1114 and 1115(1) amounts in VA's Federal Register notices
   errors/errors.csv                     cells where VA's printed table breaks its own rule
+  errors/corrected.csv                  cells that broke the rule on VA's page and that VA has since corrected
+  errors/ERRORS.md                      both lists, written out for people
   sources.csv                           the sources behind each of those files, with read date and hash
 """
 import csv, io, json, pathlib, re, sys
@@ -54,7 +56,16 @@ EXPLAIN = {
     ('2018-12-01', '100', 'child2p'): "Rows shifted: the '1 child and 2 parents' row repeats the '2 parents' (no children) amount.",
     ('2020-12-01', '80', 'spouse2p'): 'Ten cents more than veteran alone plus the spouse amount plus two parent amounts of the same table.',
     ('2022-12-01', '80', 'spouse2p'): 'One dollar more than veteran alone plus the spouse amount plus two parent amounts of the same table.',
-    ('2026-12-01', '80', 'p1'): 'Sixty dollars more than veteran alone plus one parent amount; each parent adds 146.00 in every other 80% row of the same table.',
+}
+# Cells that broke the rule on VA's page and that VA has since corrected, with what happened and when. The amounts come
+# from the saved pages: the Internet Archive copies show the amount before, VA's live page the amount now. The build
+# stops if the checks find a corrected cell that is not here, or if a cell listed here is not found.
+CORRECTED = {
+    ('2026-12-01', '80', 'p1'): {
+        'shown': ('2026-12-02', '2026-12-17'),
+        'what': "That was sixty dollars more than veteran alone plus one parent amount of the same table. VA changed the "
+                "cell on December 17, 2026, the date in the page's \"Last updated\" line.",
+    },
 }
 PART_NAME = {'A': 'spouse', 'B': 'spouse and 1 child', 'C': '1 child', 'D': 'parent', 'E': 'spouse needing aid and attendance',
              'K': 'each further child', 'F': 'child in school'}
@@ -104,8 +115,16 @@ def usd(v):
     return f'${v:,.2f}'
 
 
+WORDS = {n: w for n, w in enumerate('zero one two three four five six seven eight nine ten eleven twelve'.split())}
+
+
+def day(iso):
+    y, m, d = iso.split('-')
+    return f"{['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][int(m) - 1]} {int(d)}, {y}"
+
+
 def write_errors_md(S, res, error_rows):
-    """errors/ERRORS.md: the same nine cells as errors.csv, written out for people."""
+    """errors/ERRORS.md: the cells in errors.csv and corrected.csv, written out for people."""
     out = ["# Errors in VA's own compensation rate tables", '',
            "Written by `scripts/build.py` from `errors/errors.csv`. Do not edit by hand.", '',
            "Each cell below is printed on VA's rate page, and each one disagrees with the rest of the same VA table. The",
@@ -138,12 +157,28 @@ def write_errors_md(S, res, error_rows):
                         (f"va.gov, read {m['seen']}" if m['what'] == 'va.gov'
                          else f"[Internet Archive copy of {m['seen']}]({m['what'].replace('Internet Archive ', '')})")
                         for m in e['seen_on']), '']
+    if res['corrected']:
+        out += ['## Corrected by VA', '',
+                'These cells broke the same rule on VA\'s page, and VA has since corrected them. They are no longer errors.',
+                'The data files hold what VA\'s page shows now. `errors/corrected.csv` has the same record.', '']
+    for f in res['corrected']:
+        eff, r, k = f['effective_date'], f['rating'], f['key']
+        c = CORRECTED[(eff, r, k)]
+        comp = C.R.components(S['tables'][eff])
+        link = lambda m: f"[Internet Archive copy of {m['seen']}]({m['url']})"
+        out += [f"### The {C.YEARS[eff]} table, {r}%, {LABEL[k]}", '',
+                f"- VA's page showed: **{usd(f['printed_before'])}**, from {day(c['shown'][0]).rsplit(',', 1)[0]} to {day(c['shown'][1])}",
+                f"- VA's page shows now: **{usd(f['printed_now'])}**, the amount the rule gives ({arithmetic(comp, r, k)})",
+                f"- What happened: {c['what']}",
+                f"- VA page: {S['live'][eff]['url']}",
+                '- Before: ' + '; '.join(link(m) for m in f['before']),
+                f"- Now: va.gov, read {f['live_read']}; " + '; '.join(link(m) for m in f['now']), '']
     out += ['## Sources', '',
             "- VA's rate pages, saved in `source/va/live/`, and Internet Archive copies in `source/va/archive/`.",
             '- 38 U.S.C. 1115, saved in `source/uscode/38-usc-1115.htm`.',
             "- The COLA for each year: SSA's Federal Register notices, in `data/cola.csv`.",
-            '- More on the 2027 cell: https://vetkept.com/va-2027-rate-table-error/ . All nine cells are also listed on',
-            '  https://vetkept.com/va-disability-rates-history/ .', '']
+            f"- The {WORDS[len(res['errors'])]} cells are also listed on https://vetkept.com/va-disability-rates-history/ . More on the",
+            '  2027 cell VA corrected: https://vetkept.com/va-2027-rate-table-error/ .', '']
     (ROOT / 'errors' / 'ERRORS.md').write_text('\n'.join(out), encoding='utf-8', newline='\n')
 
 
@@ -153,6 +188,9 @@ def main():
     found = {(e['effective_date'], e['rating'], e['key']) for e in res['errors']}
     if found != set(EXPLAIN):
         raise SystemExit(f'checks found {sorted(found - set(EXPLAIN))} not listed, and listed {sorted(set(EXPLAIN) - found)} not found')
+    fixed = {(f['effective_date'], f['rating'], f['key']) for f in res['corrected']}
+    if fixed != set(CORRECTED):
+        raise SystemExit(f'corrected cells {sorted(fixed - set(CORRECTED))} not listed, and listed {sorted(set(CORRECTED) - fixed)} not found')
     for f in DATA.glob('*'):
         f.unlink()
 
@@ -222,6 +260,17 @@ def main():
     write_csv(ROOT / 'errors' / 'errors.csv',
               ['effective_date', 'rate_year', 'rating', 'dependents', 'va_prints', 'rule_gives', 'prior_year_raised_gives',
                'difference', 'arithmetic', 'what_is_wrong', 'va_page', 'seen_on'], error_rows)
+    fixed_rows = []
+    for f in res['corrected']:
+        eff, r, k = f['effective_date'], f['rating'], f['key']
+        c = CORRECTED[(eff, r, k)]
+        fixed_rows.append([eff, C.YEARS[eff], r, NAME[k], money(f['printed_before']), money(f['printed_now']), money(f['rule']),
+                           c['shown'][0], c['shown'][1], c['what'], S['live'][eff]['url'],
+                           '; '.join(f"Internet Archive {m['url']}, {m['seen']}" for m in f['before']),
+                           '; '.join([f"va.gov, {f['live_read']}"] + [f"Internet Archive {m['url']}, {m['seen']}" for m in f['now']])])
+    write_csv(ROOT / 'errors' / 'corrected.csv',
+              ['effective_date', 'rate_year', 'rating', 'dependents', 'va_printed', 'va_prints_now', 'rule_gives',
+               'printed_from', 'printed_until', 'what_happened', 'va_page', 'seen_before', 'seen_now'], fixed_rows)
     write_errors_md(S, res, error_rows)
 
     # sources behind each file
@@ -240,7 +289,8 @@ def main():
             src_rows.append([tgt, meta['what'], meta['url'], meta['read_utc'][:10], meta['sha256'], 'source/' + rel])
     src_rows.sort(key=lambda r: (r[0], r[5]))
     write_csv(ROOT / 'sources.csv', ['file', 'source', 'url', 'read_date', 'sha256', 'saved_copy'], src_rows)
-    print(f"wrote {len(S['tables'])} tables, {len(rows_all)} rows, {len(error_rows)} listed errors")
+    print(f"wrote {len(S['tables'])} tables, {len(rows_all)} rows, {len(error_rows)} listed errors, "
+          f"{len(fixed_rows)} cells corrected by VA")
 
 
 if __name__ == '__main__':
